@@ -44,6 +44,16 @@ function main(): void {
     fail("POSTS.json must be a JSON object");
   }
 
+  // The file's shape is fixed: "posts" is the only top-level key allowed.
+  // Anything extra means the file was not produced for this entry, so refuse
+  // it rather than quietly ignoring fields nobody here defined.
+  const topLevelKeys = Object.keys(parsed as Record<string, unknown>);
+  if (topLevelKeys.length !== 1 || topLevelKeys[0] !== "posts") {
+    fail(
+      `POSTS.json must carry only the "posts" key, found: ${topLevelKeys.join(", ") || "(none)"}`,
+    );
+  }
+
   const posts = (parsed as { posts?: unknown }).posts;
   if (!Array.isArray(posts)) {
     fail('POSTS.json field "posts" must be an array');
